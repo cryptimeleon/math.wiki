@@ -34,7 +34,7 @@ We start with the verification algorithm:
     
     return leftSide.evaluate().equals(rightSide.evaluate());
 ```
-As you can see, only when we return the result of the two pairings are actually evaluated through the `evaluate()` call. Before that, the expression tree is built. It is barely more complex than directly computing each intermediary result. You simply need to call `expr()` on a group element to get it as a group expression and can then use all the usual methods such as `pow()` or `op()` on it. There are even methods for usual combinations of operations such as `opPow()`. Calling `expr()` on a group itself will create an expression denoting the neutral element of that group.
+As you can see, only when we return the result of the two pairings are actually evaluated through the `evaluate()` call. Before that, the expression tree is built. It is barely more complex than directly computing each intermediary result. You simply need to call `expr()` on a group element to get it as a group expression and can then use all the usual methods such as `pow` or `op()` on it. There are even methods for usual combinations of operations such as `opPow()`. Calling `expr()` on a group itself will create an expression denoting the neutral element of that group.
 
 Now, why are expressions useful here? As you can see in the code above, the for loop implements a multi-exponentiation. Without expressions, each exponentiation would be done as a single exponentiation. The expression evaluator, however, is able to automatically identify the multi-exponentiation and use an efficient multi-exponentiation algorithm to compute it. The evaluator chooses the specific algorithm to use depending on the number of different bases in the multi-exponentiation and cost of inversion in the group. 
 
@@ -71,7 +71,7 @@ The resulting key generation function may look as follows:
 ```
 As you can see, the variables in the exponents of the multi-exponentiation are represented by a different type of expression, the exponent expression. Exponent expressions are not particularly interesting as computation is done in an integer ring which is very efficient already and does not need specific optimization as group algebra does (e.g. multi-exponentiations).
 
-The `precompute` call on `leftSideG2` will recognize the multiexponentiation and precompute odd powers/power products which are used by the `evaluate` call during verification. However, this is not the only thing it does. It also returns a new expression (which we ignore in the code above) which is additionally optimized by:
+The `precompute()` call on `leftSideG2` will recognize the multiexponentiation and precompute odd powers/power products which are used by the `evaluate` call during verification. However, this is not the only thing it does. It also returns a new expression (which we ignore in the code above) which is additionally optimized by:
 
 * Rewriting the expression tree to be more efficiently computable, e.g. move pairing exponents into the pairing since exponentiation in the source groups is usually more efficient. If you want to use this, you will of course need to supply the precomputed expression to the methods that need it, in this case the verification method.
 * Evaluating as much of the expression as possible already. This could even mean completely evaluating the expression if the expression contains no variables.
@@ -116,14 +116,14 @@ In our implementation of the verification algorithm from [1], we used two `evalu
     // now:
     return new GroupEqualityExpr(leftSide, rightSide).evaluate();
 ```
-This expression basically does the same thing as we did before; when evaluated, it evaluates both sides and compares them for equality. However, being an expression that is only evaluated when ``evaluate`` is called, it can be precomputed and rewritten. Specifically, one can move the right side of the equality over to the left side, resulting in the following expression:
+This expression basically does the same thing as we did before; when evaluated, it evaluates both sides and compares them for equality. However, being an expression that is only evaluated when ``evaluate()`` is called, it can be precomputed and rewritten. Specifically, one can move the right side of the equality over to the left side, resulting in the following expression:
 
 TODO: Would be nicer to use latex for this?!
 
 ```java
     return new GroupEqualityExpr(leftSide.op(rightSide.inv()), pp.getG1().expr());
 ```
-This is beneficial as it allows for the use of a multi-exponentiation algorithm to evaluate the left side of the equality. It can be done automatically using the ``precompute`` method of the `BooleanExpression` class.
+This is beneficial as it allows for the use of a multi-exponentiation algorithm to evaluate the left side of the equality. It can be done automatically using the ``precompute()`` method of the `BooleanExpression` class.
 
 ### Probabilistic AND Merging
 
