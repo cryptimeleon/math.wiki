@@ -109,7 +109,7 @@ Boolean expressions are similar to group or exponent expressions, just for boole
 
 ### Group Equality Expressions
 
-In our implementation of the verification algorithm from [1], we used two `evaluate` calls to evaluate both sides of the equality check. We can replace this by a `GroupEqualityExpr`:
+In our implementation of the verification algorithm from [1], we used two `evaluate()` calls to evaluate both sides of the equality check. We can replace this by a `GroupEqualityExpr`:
 
 ```java
     // previously: return leftSide.evaluate().equals(rightSide.evaluate());
