@@ -116,13 +116,9 @@ In our implementation of the verification algorithm from [1], we used two `evalu
     // now:
     return new GroupEqualityExpr(leftSide, rightSide).evaluate();
 ```
-This expression basically does the same thing as we did before; when evaluated, it evaluates both sides and compares them for equality. However, being an expression that is only evaluated when ``evaluate()`` is called, it can be precomputed and rewritten. Specifically, one can move the right side of the equality over to the left side, resulting in the following expression:
+This expression basically does the same thing as we did before; when evaluated, it evaluates both sides and compares them for equality. However, being an expression that is only evaluated when ``evaluate()`` is called, it can be precomputed and rewritten. Specifically, one can move the right side of the equality over to the left side, resulting in the equality x &middot; y<sup>-1</sup> = 1,
+where x denotes the left side of the original equality and y the right side.
 
-TODO: Would be nicer to use latex for this?!
-
-```java
-    return new GroupEqualityExpr(leftSide.op(rightSide.inv()), pp.getG1().expr());
-```
 This is beneficial as it allows for the use of a multi-exponentiation algorithm to evaluate the left side of the equality. It can be done automatically using the ``precompute()`` method of the `BooleanExpression` class.
 
 ### Probabilistic AND Merging
@@ -130,7 +126,10 @@ This is beneficial as it allows for the use of a multi-exponentiation algorithm 
 Many cryptographic constructions, e.g. verification algorithms of SNARGs in the CRS model, make use of multiple equality checks to compare the results of pairing evaluations for equality. There is an optimization that can be done for these which we call "Probabilistic AND Merging". This requires multiple group equality expressions combined with Boolean ANDs and merges them into a single group equality expression with one multi-exponentiation.
 This optimization is probabilistic as it is not guaranteed to work; hence, it is disabled by default when evaluating Boolean expressions.
 
-TODO: Add example (would be nice to have latex for this):
+We describe how this would work for x<sub>1</sub> = 1 &#8743; x<sub>2</sub> = 1.
+Two random exponents are chosen, we call them a<sub>1</sub> and a<sub>2</sub>. The new
+expression is then x<sub>1</sub><sup>a<sub>1</sub></sup> &#183; x<sub>2</sub><sup>a<sub>2</sub></sup> = 1.
+This equality may be true even if the original equalities are not all true if we are unlucky when choosing the exponents, but it can improve efficiency noticably if there are many equalities.
 
 
 [1]: David Pointcheval and Olivier Sanders. Short Randomizable Signatures. In Kazue Sako, editor, *Topics in Cryptology - CT-RSA 2016*, pages 111-126. Springer International Publishing, 2016.
