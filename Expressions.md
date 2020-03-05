@@ -30,7 +30,7 @@ We start with the verification algorithm:
     GroupElementExpression leftSide = pp.getBilinearMap().expr(sigma1, leftSideG2);
 
     // construct right side of equality check: e(sigma2, \tilde{g})
-    GroupElementExpression rightSide = pp.getBilinearMap().expr(sigma2, pk.getTildeg());
+    GroupElementExpression rightSide = pp.getBilinearMap().expr(sigma2, pk.getTildeG());
     
     return leftSide.evaluate().equals(rightSide.evaluate());
 ```
@@ -69,6 +69,8 @@ The resulting key generation function may look as follows:
     
     return new SignatureKeyPair<>(pk, sk);
 ```
+As you can see, the variables in the exponents of the multi-exponentiation are represented by a different type of expression, the exponent expression. Exponent expressions are not particularly interesting as computation is done in an integer ring which is very efficient already and does not need specific optimization as group algebra does (e.g. multi-exponentiations).
+
 The `precompute` call on `leftSideG2` will recognize the multiexponentiation and precompute odd powers/power products which are used by the `evaluate` call during verification. However, this is not the only thing it does. It also returns a new expression (which we ignore in the code above) which is additionally optimized by:
 
 * Rewriting the expression tree to be more efficiently computable, e.g. move pairing exponents into the pairing since exponentiation in the source groups is usually more efficient. If you want to use this, you will of course need to supply the precomputed expression to the methods that need it, in this case the verification method.
@@ -94,12 +96,41 @@ evaluation. There exists a class that makes this very simple, the `ValueBundle` 
     GroupElementExpression leftSide = pp.getBilinearMap().expr(sigma1, leftSideG2);
 
     // construct right side of equality check: e(sigma2, \tilde{g})
-    GroupElementExpression rightSide = pp.getBilinearMap().expr(sigma2, pk.getTildeg());
+    GroupElementExpression rightSide = pp.getBilinearMap().expr(sigma2, pk.getTildeG());
     
     return leftSide.evaluate().equals(rightSide.evaluate());
 ```
 
-[1]: David Pointcheval and Olivier Sanders. Short Randomizable Signatures. In Kazue Sako, editor, *Topics in Cryptology - CT-RSA 2016*, pages 111-126. Springer International Publishing, 2016.
+In this case, using the precomputed expression is not useful as there are no opportunities for rewriting or preevaluation. An expression may be more easily understandable if it is written in a way that is not necessarily optimal for evaluation, however, in which case precomputation helps to still enable efficient evaluation.
+
 ## Boolean Expressions
 
+Boolean expressions are similar to group or exponent expressions, just for boolean formulas. They support the usual boolean operations such as AND, OR and NOT, as well as some special equality expressions.
 
+### Group Equality Expressions
+
+In our implementation of the verification algorithm from [1], we used two `evaluate`` calls to evaluate both sides of the equality check. We can replace this by a `GroupEqualityExpr`:
+
+```java
+    // previously: return leftSide.evaluate().equals(rightSide.evaluate());
+    // now:
+    return new GroupEqualityExpr(leftSide, rightSide).evaluate();
+```
+This expression basically does the same thing as we did before; when evaluated, it evaluates both sides and compares them for equality. However, being an expression that is only evaluated when ``evaluate`` is called, it can be precomputed and rewritten. Specifically, one can move the right side of the equality over to the left side, resulting in the following expression:
+
+TODO: Would be nicer to use latex for this?!
+
+```java
+    return new GroupEqualityExpr(leftSide.op(rightSide.inv()), pp.getG1().expr());
+```
+This is beneficial as it allows for the use of a multi-exponentiation algorithm to evaluate the left side of the equality. It can be done automatically using the ``precompute`` method of the `BooleanExpression` class.
+
+### Probabilistic AND Merging
+
+Many cryptographic constructions, e.g. verification algorithms of SNARGs in the CRS model, make use of multiple equality checks to compare the results of pairing evaluations for equality. There is an optimization that can be done for these which we call "Probabilistic AND Merging". This requires multiple group equality expressions combined with Boolean ANDs and merges them into a single group equality expression with one multi-exponentiation.
+This optimization is probabilistic as it is not guaranteed to work; hence, it is disabled by default when evaluating Boolean expressions.
+
+TODO: Add example (would be nice to have latex for this):
+
+
+[1]: David Pointcheval and Olivier Sanders. Short Randomizable Signatures. In Kazue Sako, editor, *Topics in Cryptology - CT-RSA 2016*, pages 111-126. Springer International Publishing, 2016.
