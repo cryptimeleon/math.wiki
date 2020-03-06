@@ -21,3 +21,11 @@ Furthermore, you can set the window size used for each algorithm depending on wh
 
 Once a multi-exponentiation contains too many bases, the simultaneous algorithm is not used anymore, instead an interleaved variant is used. This cutoff is set by the `simultaneousNumBasesCutoff` attribute. By default, it is set to `10` bases. Above this threshold, the interleaved variants are used.
 To decide whether to use the interleaved sliding or WNAF variant, the evaluator uses the `useWnafConstInversion` attribute. This is set to `100` by default, which means that if 100 inversions in the group cost as much as 100 group operations, the WNAF variant can be used. A value of `50` would mean that inversions cost half as much as group operations.
+
+## Configuring the Group Precomputation Phase
+
+The `OptGroupElementExpressionEvaluator` does several things in its `precompute()` method for group expressions. First, it rewrites the expression to be more efficiently evaluatable. This phase can be disabled using the `enablePrecomputeRewriting` attribute. Then it evaluates as much of the expression as possible already, controlled by the `enablePrecomputeEvaluation` attribute. Lastly, it performs caching for the later application of a multi-exponentiation algorithm which can be disabled using the `enablePrecomputeCaching` attribute.
+
+## Configuring the Boolean Precomputation Phase
+
+In addition to precomputing group expressions, the evaluator also can precompute Boolean expressions. The exact optimizations that can be done are described [here](https://github.com/upbcuk/upb.crypto.math/wiki/Expressions#boolean-expressions). The rewriting can be disabled using `enablePrecomputeRewriting`, the Probabilistic AND Merging is controlled separately through the `enableProbabilisticAndMerging` attribute, it is disabled by default.
