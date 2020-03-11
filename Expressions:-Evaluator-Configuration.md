@@ -19,8 +19,8 @@ expr.evaluate(evaluator); // evaluate with our configured evaluator
 
 Furthermore, you can set the window size used for each algorithm depending on whether caching is turned on or not. For example, setting the window size of the interleaved sliding algorithm with caching enabled using the `windowSizeInterleavedSlidingCaching` attribute. Only use this if you are sure your computer can handle it, however, as increasing window size too much increases memory usage exponentially.
 
-Once a multi-exponentiation contains too many bases, the simultaneous algorithm is not used anymore, instead an interleaved variant is used. This cutoff is set by the `simultaneousNumBasesCutoff` attribute. By default, it is set to `10` bases. Above this threshold, the interleaved variants are used.
-To decide whether to use the interleaved sliding or WNAF variant, the evaluator uses the `useWnafConstInversion` attribute. This is set to `100` by default, which means that if 100 inversions in the group cost as much as 100 group operations, the WNAF variant can be used. A value of `50` would mean that inversions cost half as much as group operations.
+Once a multi-exponentiation contains too many bases, the simultaneous algorithm is not used anymore, instead an interleaved variant is used. This cutoff is set by the `simultaneousNumBasesCutoff` attribute. By default, it is set to `0` bases (0 means it is disabled currently, as interleaved sliding is actually faster). Above this threshold, the interleaved variants are used.
+To decide whether to use the interleaved sliding or WNAF variant, the evaluator uses the `useWnafConstInversion` attribute. This is set to `0` by default, which means that if 100 inversions in the group cost as much as 0 group operations, the WNAF variant can be used (0 means it is disabled currently, as interleaved sliding is actually faster). A value of `50` would mean that inversions cost half as much as group operations.
 
 ## Configuring the Group Precomputation Phase
 
