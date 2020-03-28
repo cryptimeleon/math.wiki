@@ -29,3 +29,8 @@ The `OptGroupElementExpressionEvaluator` does several things in its `precompute(
 ## Configuring the Boolean Precomputation Phase
 
 In addition to precomputing group expressions, the evaluator also can precompute Boolean expressions. The exact optimizations that can be done are described [here](https://github.com/upbcuk/upb.crypto.math/wiki/Expressions#boolean-expressions). The rewriting can be disabled using `enablePrecomputeRewriting`, the Probabilistic AND Merging is controlled separately through the `enableProbabilisticAndMerging` attribute, it is disabled by default.
+
+## A Note Regarding Efficient Caching
+The standard way cached group elements are stored is via a hash map that maps the base to a list of cached powers for that base. This has the advantage that different `GroupElement` objects which represent the same underlying group element can always be mapped to their cached powers without having to always use the same `GroupElement` object. The disadvantage is that the computation of the hash code is computationally expensive and can, assuming you are using the efficient Mcl groups provided via *upb.crypto.mclwrap* take around 10% of the overall multi-exponentiation runtime. 
+
+To fix this, the library also stores cached powers in the `GroupElement` objects themselves (as long as the implementing class extends `AbstractGroupElement`). This way, accessing the hash map can be avoided and with that the hash code computation. However, for this to work you need to reuse the same `GroupElement` object in your expressions.
